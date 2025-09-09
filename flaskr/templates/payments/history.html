@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block header %}
+  <h1>{% block title %}Payment History{% endblock %}</h1>
+{% endblock %}
+
+{% block content %}
+  {% if payments %}
+    <div class="payments-list">
+      {% for payment in payments %}
+        <article class="payment">
+          <div class="payment-info">
+            <h3>Payment for Order #{{ payment['order_id'] }}</h3>
+            <p class="payment-date">{{ payment['created_at'].strftime('%Y-%m-%d %H:%M:%S') }}</p>
+            <p class="payment-method">Method: {{ payment['payment_method'].replace('_', ' ').title() }}</p>
+            <p class="payment-amount">Amount: ${{ "%.2f"|format(payment['amount']) }}</p>
+            <p class="payment-status status-{{ payment['status'] }}">{{ payment['status'].title() }}</p>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>No payment history found.</p>
+  {% endif %}
+{% endblock %} 

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block header %}
+  <h1>{% block title %}Categories{% endblock %}</h1>
+  {% if g.user and g.user['is_admin'] %}
+    <a class="action" href="{{ url_for('categories.create') }}">New Category</a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+  <div class="category-grid">
+    {% for category in categories %}
+      <article class="category">
+        <div class="category-info">
+          <h2>{{ category['name'] }}</h2>
+          <p class="description">{{ category['description'] }}</p>
+          <p class="product-count">Products: {{ category['product_count'] }}</p>
+          <div class="actions">
+            <a href="{{ url_for('categories.get_category', id=category['id']) }}" class="btn">View Products</a>
+            {% if g.user and g.user['is_admin'] %}
+              <a href="{{ url_for('categories.update', id=category['id']) }}" class="btn">Edit</a>
+              <form action="{{ url_for('categories.delete', id=category['id']) }}" method="post" class="inline">
+                <input type="submit" value="Delete" class="btn danger"
+                       onclick="return confirm('Are you sure?');">
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% endblock %} 

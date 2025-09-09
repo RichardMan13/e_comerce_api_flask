@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block header %}
+  <h1>{% block title %}Manage Users{% endblock %}</h1>
+{% endblock %}
+
+{% block content %}
+  <div class="users-list">
+    {% for user in users %}
+      <article class="user">
+        <div class="user-info">
+          <h3>{{ user['username'] }}</h3>
+          <p>Email: {{ user['email'] }}</p>
+          <p>Orders: {{ user['order_count'] }}</p>
+          <p>Joined: {{ user['created_at'].strftime('%Y-%m-%d') }}</p>
+          <p class="user-status">Status: {% if user['is_admin'] %}Admin{% else %}User{% endif %}</p>
+        </div>
+        <div class="user-actions">
+          <a href="{{ url_for('admin.user_details', id=user['id']) }}" class="btn">View Details</a>
+          {% if user['id'] != g.user['id'] %}
+            <form action="{{ url_for('admin.toggle_admin', id=user['id']) }}" method="post" class="inline">
+              <input type="submit" 
+                     value="{% if user['is_admin'] %}Remove Admin{% else %}Make Admin{% endif %}" 
+                     class="btn {% if user['is_admin'] %}danger{% endif %}"
+                     onclick="return confirm('Are you sure?');">
+            </form>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% endblock %} 

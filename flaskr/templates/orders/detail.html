@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block header %}
+  <h1>{% block title %}Order #{{ order['id'] }}{% endblock %}</h1>
+{% endblock %}
+
+{% block content %}
+  <div class="order-detail">
+    <div class="order-info">
+      <p class="order-date">Ordered on: {{ order['created_at'].strftime('%Y-%m-%d %H:%M:%S') }}</p>
+      <p class="order-status status-{{ order['status'] }}">Status: {{ order['status'].title() }}</p>
+      <p class="order-customer">Customer: {{ order['username'] }}</p>
+    </div>
+
+    <div class="order-items">
+      <h2>Order Items</h2>
+      {% for item in items %}
+        <article class="order-item">
+          {% if item['image_url'] %}
+            <img src="{{ item['image_url'] }}" alt="{{ item['name'] }}">
+          {% endif %}
+          <div class="item-info">
+            <h3>{{ item['name'] }}</h3>
+            <p class="quantity">Quantity: {{ item['quantity'] }}</p>
+            <p class="price">Price: ${{ "%.2f"|format(item['price']) }}</p>
+            <p class="subtotal">Subtotal: ${{ "%.2f"|format(item['price'] * item['quantity']) }}</p>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+
+    <div class="order-summary">
+      <h3>Order Total: ${{ "%.2f"|format(order['total_amount']) }}</h3>
+      {% if order['status'] == 'pending' %}
+        <div class="order-actions">
+          <form action="{{ url_for('orders.cancel_order', id=order['id']) }}" method="post">
+            <input type="submit" value="Cancel Order" class="btn danger"
+                   onclick="return confirm('Are you sure you want to cancel this order?');">
+          </form>
+          <form action="{{ url_for('payments.process', order_id=order['id']) }}" method="post">
+            <input type="submit" value="Pay Now" class="btn">
+          </form>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %} 

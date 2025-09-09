@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block header %}
+  <h1>{% block title %}Admin Dashboard{% endblock %}</h1>
+{% endblock %}
+
+{% block content %}
+  <div class="admin-stats">
+    <div class="stat-card">
+      <h3>Total Users</h3>
+      <p class="stat-value">{{ stats['total_users'] }}</p>
+    </div>
+    <div class="stat-card">
+      <h3>Total Products</h3>
+      <p class="stat-value">{{ stats['total_products'] }}</p>
+    </div>
+    <div class="stat-card">
+      <h3>Total Orders</h3>
+      <p class="stat-value">{{ stats['total_orders'] }}</p>
+    </div>
+    <div class="stat-card">
+      <h3>Total Revenue</h3>
+      <p class="stat-value">${{ "%.2f"|format(stats['total_revenue']) }}</p>
+    </div>
+    <div class="stat-card">
+      <h3>Pending Orders</h3>
+      <p class="stat-value">{{ stats['pending_orders'] }}</p>
+    </div>
+  </div>
+
+  <div class="admin-sections">
+    <section class="recent-orders">
+      <h2>Recent Orders</h2>
+      {% if recent_orders %}
+        <div class="orders-list">
+          {% for order in recent_orders %}
+            <article class="order">
+              <h3>Order #{{ order['id'] }}</h3>
+              <p>Customer: {{ order['username'] }}</p>
+              <p>Amount: ${{ "%.2f"|format(order['total_amount']) }}</p>
+              <p>Status: {{ order['status'].title() }}</p>
+              <p>Date: {{ order['created_at'].strftime('%Y-%m-%d %H:%M:%S') }}</p>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p>No recent orders.</p>
+      {% endif %}
+    </section>
+
+    <section class="low-stock">
+      <h2>Low Stock Products</h2>
+      {% if low_stock %}
+        <div class="products-list">
+          {% for product in low_stock %}
+            <article class="product">
+              <h3>{{ product['name'] }}</h3>
+              <p>Stock: {{ product['stock'] }}</p>
+              <a href="{{ url_for('products.update', id=product['id']) }}" class="btn">Update Stock</a>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p>No products with low stock.</p>
+      {% endif %}
+    </section>
+  </div>
+{% endblock %} 

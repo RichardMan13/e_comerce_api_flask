@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block header %}
+  <h1>{% block title %}Process Payment for Order #{{ order['id'] }}{% endblock %}</h1>
+{% endblock %}
+
+{% block content %}
+  <div class="payment-form">
+    <div class="order-summary">
+      <h2>Order Summary</h2>
+      <p>Order Total: ${{ "%.2f"|format(order['total_amount']) }}</p>
+    </div>
+
+    <form method="post">
+      <div class="payment-methods">
+        <h3>Select Payment Method</h3>
+        
+        <div class="payment-option">
+          <input type="radio" id="credit-card" name="payment_method" value="credit_card" required>
+          <label for="credit-card">Credit Card</label>
+        </div>
+        
+        <div class="payment-option">
+          <input type="radio" id="debit-card" name="payment_method" value="debit_card">
+          <label for="debit-card">Debit Card</label>
+        </div>
+        
+        <div class="payment-option">
+          <input type="radio" id="paypal" name="payment_method" value="paypal">
+          <label for="paypal">PayPal</label>
+        </div>
+      </div>
+
+      <!-- In a real application, you would add fields for card details, etc. -->
+      
+      <div class="form-actions">
+        <a href="{{ url_for('orders.get_order', id=order['id']) }}" class="btn">Cancel</a>
+        <input type="submit" value="Process Payment" class="btn">
+      </div>
+    </form>
+  </div>
+{% endblock %} 

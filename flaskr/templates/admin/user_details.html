@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block header %}
+  <h1>{% block title %}User Details: {{ user['username'] }}{% endblock %}</h1>
+{% endblock %}
+
+{% block content %}
+  <div class="user-detail">
+    <div class="user-info">
+      <p>Username: {{ user['username'] }}</p>
+      <p>Email: {{ user['email'] }}</p>
+      <p>Status: {% if user['is_admin'] %}Admin{% else %}User{% endif %}</p>
+      <p>Joined: {{ user['created_at'].strftime('%Y-%m-%d %H:%M:%S') }}</p>
+    </div>
+
+    <section class="user-orders">
+      <h2>Order History</h2>
+      {% if orders %}
+        <div class="orders-list">
+          {% for order in orders %}
+            <article class="order">
+              <h3>Order #{{ order['id'] }}</h3>
+              <p>Amount: ${{ "%.2f"|format(order['total_amount']) }}</p>
+              <p>Status: {{ order['status'].title() }}</p>
+              <p>Date: {{ order['created_at'].strftime('%Y-%m-%d %H:%M:%S') }}</p>
+              <a href="{{ url_for('orders.get_order', id=order['id']) }}" class="btn">View Order</a>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p>No orders found.</p>
+      {% endif %}
+    </section>
+  </div>
+{% endblock %} 

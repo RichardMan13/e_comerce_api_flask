@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block header %}
+  <h1>{% block title %}Search Products{% endblock %}</h1>
+{% endblock %}
+
+{% block content %}
+  <div class="search-form">
+    <form method="get" action="{{ url_for('products.search') }}">
+      <div class="search-input">
+        <input type="text" name="q" value="{{ query }}" placeholder="Search products...">
+      </div>
+      
+      <div class="search-filters">
+        <div class="filter">
+          <label for="category">Category:</label>
+          <select name="category" id="category">
+            <option value="">All Categories</option>
+            {% for category in categories %}
+              <option value="{{ category['id'] }}" 
+                      {% if category_id == category['id'] %}selected{% endif %}>
+                {{ category['name'] }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+        
+        <div class="filter">
+          <label for="min_price">Min Price:</label>
+          <input type="number" name="min_price" id="min_price" 
+                 value="{{ min_price or '' }}" step="0.01" min="0">
+        </div>
+        
+        <div class="filter">
+          <label for="max_price">Max Price:</label>
+          <input type="number" name="max_price" id="max_price" 
+                 value="{{ max_price or '' }}" step="0.01" min="0">
+        </div>
+      </div>
+      
+      <div class="search-actions">
+        <input type="submit" value="Search" class="btn">
+        <a href="{{ url_for('products.search') }}" class="btn">Clear Filters</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="search-results">
+    {% if products %}
+      <div class="product-grid">
+        {% for product in products %}
+          <article class="product">
+            {% if product['image_url'] %}
+              <img src="{{ product['image_url'] }}" alt="{{ product['name'] }}">
+            {% endif %}
+            <div class="product-info">
+              <h2>{{ product['name'] }}</h2>
+              <p class="price">${{ "%.2f"|format(product['price']) }}</p>
+              <p class="category">{{ product['category_name'] }}</p>
+              <p class="stock">Stock: {{ product['stock'] }}</p>
+              <div class="rating">
+                <span class="stars">
+                  {% for i in range(5) %}
+                    {% if product['avg_rating'] and i < product['avg_rating'] %}
+                      ★
+                    {% else %}
+                      ☆
+                    {% endif %}
+                  {% endfor %}
+                </span>
+                <span class="review-count">({{ product['review_count'] }} reviews)</span>
+              </div>
+              <div class="actions">
+                <a href="{{ url_for('products.get_product', id=product['id']) }}" class="btn">View Details</a>
+                {% if g.user %}
+                  <form action="{{ url_for('cart.add_to_cart') }}" method="post">
+                    <input type="hidden" name="product_id" value="{{ product['id'] }}">
+                    <input type="number" name="quantity" value="1" min="1" max="{{ product['stock'] }}">
+                    <input type="submit" value="Add to Cart" class="btn">
+                  </form>
+                {% endif %}
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p>No products found matching your criteria.</p>
+    {% endif %}
+  </div>
+{% endblock %} 

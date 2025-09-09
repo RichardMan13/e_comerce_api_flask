@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block header %}
+  <h1>{% block title %}{{ product['name'] }}{% endblock %}</h1>
+{% endblock %}
+
+{% block content %}
+  <article class="product-detail">
+    <div class="product-main">
+      {% if product['image_url'] %}
+        <img src="{{ product['image_url'] }}" alt="{{ product['name'] }}">
+      {% endif %}
+      <div class="product-info">
+        <p class="price">${{ "%.2f"|format(product['price']) }}</p>
+        <p class="category">Category: {{ product['category_name'] }}</p>
+        <p class="stock">Stock: {{ product['stock'] }}</p>
+        <div class="rating">
+          <span class="stars">
+            {% for i in range(5) %}
+              {% if product['avg_rating'] and i < product['avg_rating'] %}
+                ★
+              {% else %}
+                ☆
+              {% endif %}
+            {% endfor %}
+          </span>
+          <span class="review-count">({{ product['review_count'] }} reviews)</span>
+        </div>
+        <p class="description">{{ product['description'] }}</p>
+        {% if g.user %}
+          <form action="{{ url_for('cart.add_to_cart') }}" method="post" class="add-to-cart">
+            <input type="hidden" name="product_id" value="{{ product['id'] }}">
+            <input type="number" name="quantity" value="1" min="1" max="{{ product['stock'] }}">
+            <input type="submit" value="Add to Cart" class="btn">
+          </form>
+        {% endif %}
+      </div>
+    </div>
+
+    <section class="reviews">
+      <h2>Customer Reviews</h2>
+      {% if g.user %}
+        <form action="{{ url_for('products.add_review', id=product['id']) }}" method="post" class="review-form">
+          <div class="rating-input">
+            <label>Rating:</label>
+            {% for i in range(5, 0, -1) %}
+              <input type="radio" name="rating" value="{{ i }}" id="star{{ i }}" required>
+              <label for="star{{ i }}">☆</label>
+            {% endfor %}
+          </div>
+          <label for="comment">Review:</label>
+          <textarea name="comment" id="comment" required></textarea>
+          <input type="submit" value="Submit Review" class="btn">
+        </form>
+      {% endif %}
+
+      <div class="reviews-list">
+        {% for review in reviews %}
+          <article class="review">
+            <div class="review-header">
+              <span class="stars">
+                {% for i in range(5) %}
+                  {% if i < review['rating'] %}★{% else %}☆{% endif %}
+                {% endfor %}
+              </span>
+              <span class="review-author">by {{ review['username'] }}</span>
+              <span class="review-date">{{ review['created_at'].strftime('%Y-%m-%d') }}</span>
+            </div>
+            {% if review['comment'] %}
+              <p class="review-comment">{{ review['comment'] }}</p>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  </article>
+{% endblock %} 

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block header %}
+  <h1>{% block title %}Shopping Cart{% endblock %}</h1>
+{% endblock %}
+
+{% block content %}
+  {% if cart_items %}
+    <div class="cart-items">
+      {% for item in cart_items %}
+        <article class="cart-item">
+          {% if item['image_url'] %}
+            <img src="{{ item['image_url'] }}" alt="{{ item['name'] }}">
+          {% endif %}
+          <div class="item-info">
+            <h3>{{ item['name'] }}</h3>
+            <p class="price">${{ "%.2f"|format(item['price']) }}</p>
+            <form action="{{ url_for('cart.update_quantity', id=item['id']) }}" method="post" class="quantity-form">
+              <label for="quantity-{{ item['id'] }}">Quantity:</label>
+              <input type="number" id="quantity-{{ item['id'] }}" name="quantity" 
+                     value="{{ item['quantity'] }}" min="0" max="{{ item['stock'] }}"
+                     onchange="this.form.submit()">
+            </form>
+            <p class="subtotal">Subtotal: ${{ "%.2f"|format(item['subtotal']) }}</p>
+          </div>
+          <div class="item-actions">
+            <form action="{{ url_for('cart.delete_item', id=item['id']) }}" method="post">
+              <input type="submit" value="Remove" class="btn danger"
+                     onclick="return confirm('Remove this item from cart?');">
+            </form>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+    
+    <div class="cart-summary">
+      <h3>Cart Total: ${{ "%.2f"|format(total) }}</h3>
+      <div class="cart-actions">
+        <form action="{{ url_for('cart.clear_cart') }}" method="post" class="inline">
+          <input type="submit" value="Clear Cart" class="btn danger"
+                 onclick="return confirm('Clear your entire cart?');">
+        </form>
+        <form action="{{ url_for('orders.create') }}" method="post" class="inline">
+          <input type="submit" value="Checkout" class="btn">
+        </form>
+      </div>
+    </div>
+  {% else %}
+    <p>Your cart is empty.</p>
+    <p><a href="{{ url_for('products.index') }}" class="btn">Continue Shopping</a></p>
+  {% endif %}
+{% endblock %} 
